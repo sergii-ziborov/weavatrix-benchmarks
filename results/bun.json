@@ -1,0 +1,600 @@
+{
+  "environment": {
+    "measuredAt": "2026-08-24",
+    "runtime": "bun 1.3.14",
+    "platform": "win32 x64",
+    "osRelease": "10.0.26200",
+    "cpu": "Intel(R) Core(TM) Ultra 7 255U",
+    "logicalCores": 14,
+    "totalMemoryBytes": 50992144384,
+    "packages": {
+      "weavatrix-scan": "0.4.7",
+      "weavatrix-parse": "0.3.4",
+      "weavatrix-graph": "0.6.4",
+      "weavatrix-memory": "0.3.3",
+      "weavatrix-search": "0.3.2",
+      "weavatrix-search-vector": "0.3.2",
+      "weavatrix-clone": "0.1.5"
+    },
+    "competitors": {
+      "fdir": "6.5.0",
+      "graphology": "0.26.0",
+      "typescript": "5.9.3",
+      "jscpd": "4.3.0"
+    }
+  },
+  "scale": "full",
+  "rounds": 7,
+  "repeat": 3,
+  "suites": [
+    {
+      "name": "weavatrix-scan",
+      "competitor": "fdir",
+      "question": "How fast is an ignore-aware repository walk that also returns file metadata?",
+      "corpus": {
+        "files": 20000,
+        "bytes": 20000
+      },
+      "rows": [
+        {
+          "contract": "sorted relative paths",
+          "parity": "identical path array",
+          "weavatrixMs": 42.145,
+          "competitorMs": 44.102,
+          "ratio": 0.94,
+          "note": "the narrow-walker row: fdir returns raw paths while Weavatrix still performs its scanner metadata work, so the two land close together and the ordering flips between runs",
+          "ratioMin": 0.93,
+          "ratioMax": 1.14,
+          "samples": [
+            {
+              "weavatrixMs": 46.855,
+              "competitorMs": 44.102
+            },
+            {
+              "weavatrixMs": 42.145,
+              "competitorMs": 47.88
+            },
+            {
+              "weavatrixMs": 40.821,
+              "competitorMs": 37.973
+            }
+          ]
+        },
+        {
+          "contract": "sorted relative paths plus byte sizes",
+          "parity": "identical {relative, bytes} array",
+          "weavatrixMs": 38.427,
+          "competitorMs": 3333.106,
+          "ratio": 86.74,
+          "note": "the equal consumer-facing contract; fdir needs one statSync per path",
+          "ratioMin": 84.03,
+          "ratioMax": 92.35,
+          "samples": [
+            {
+              "weavatrixMs": 36.637,
+              "competitorMs": 3383.32
+            },
+            {
+              "weavatrixMs": 38.427,
+              "competitorMs": 3333.106
+            },
+            {
+              "weavatrixMs": 38.541,
+              "competitorMs": 3238.518
+            }
+          ]
+        }
+      ],
+      "runs": 3
+    },
+    {
+      "name": "weavatrix-parse",
+      "competitor": "typescript 5.9.3",
+      "question": "How fast is extracting imports, function declarations, and calls with exact positions?",
+      "competitorNote": "TypeScript 7 removed the JavaScript compiler API from the npm package, so 5.9.3 is the last released build that can run this contract in process.",
+      "corpus": {
+        "sizes": [
+          50,
+          500,
+          12000
+        ]
+      },
+      "rows": [
+        {
+          "contract": "3,314 source bytes, 101 facts",
+          "parity": "identical {kind, name, line} array",
+          "weavatrixMs": 0.269,
+          "competitorMs": 1.386,
+          "ratio": 4.29,
+          "sourceBytes": 3314,
+          "facts": 101,
+          "ratioMin": 4.2,
+          "ratioMax": 5.15,
+          "samples": [
+            {
+              "weavatrixMs": 0.262,
+              "competitorMs": 1.1
+            },
+            {
+              "weavatrixMs": 0.395,
+              "competitorMs": 1.694
+            },
+            {
+              "weavatrixMs": 0.269,
+              "competitorMs": 1.386
+            }
+          ]
+        },
+        {
+          "contract": "33,814 source bytes, 1,001 facts",
+          "parity": "identical {kind, name, line} array",
+          "weavatrixMs": 2.827,
+          "competitorMs": 4.405,
+          "ratio": 1.59,
+          "sourceBytes": 33814,
+          "facts": 1001,
+          "ratioMin": 1.56,
+          "ratioMax": 1.6,
+          "samples": [
+            {
+              "weavatrixMs": 2.701,
+              "competitorMs": 4.326
+            },
+            {
+              "weavatrixMs": 3.488,
+              "competitorMs": 5.539
+            },
+            {
+              "weavatrixMs": 2.827,
+              "competitorMs": 4.405
+            }
+          ]
+        },
+        {
+          "contract": "841,814 source bytes, 24,001 facts",
+          "parity": "identical {kind, name, line} array",
+          "weavatrixMs": 60.766,
+          "competitorMs": 77.281,
+          "ratio": 1.27,
+          "sourceBytes": 841814,
+          "facts": 24001,
+          "note": "the margin narrows on one enormous file because the measured time stops being parsing and becomes the JSON boundary",
+          "ratioMin": 1.24,
+          "ratioMax": 1.29,
+          "samples": [
+            {
+              "weavatrixMs": 60.766,
+              "competitorMs": 76.897
+            },
+            {
+              "weavatrixMs": 66.418,
+              "competitorMs": 82.655
+            },
+            {
+              "weavatrixMs": 59.83,
+              "competitorMs": 77.281
+            }
+          ]
+        }
+      ],
+      "runs": 3
+    },
+    {
+      "name": "weavatrix-graph",
+      "competitor": "graphology",
+      "question": "How fast is a directed traversal over a code graph that carries provenance on every edge?",
+      "corpus": {
+        "nodes": 50000,
+        "edges": 149991
+      },
+      "rows": [
+        {
+          "contract": "materialized directed BFS node ids",
+          "parity": "identical visit order",
+          "weavatrixMs": 4.907,
+          "competitorMs": 14.602,
+          "ratio": 2.98,
+          "note": "graphology stores a plain topology; the Weavatrix graph also retains typed provenance per edge",
+          "ratioMin": 2.82,
+          "ratioMax": 3.2,
+          "samples": [
+            {
+              "weavatrixMs": 4.924,
+              "competitorMs": 13.897
+            },
+            {
+              "weavatrixMs": 4.809,
+              "competitorMs": 15.39
+            },
+            {
+              "weavatrixMs": 4.907,
+              "competitorMs": 14.602
+            }
+          ]
+        }
+      ],
+      "runs": 3
+    },
+    {
+      "name": "weavatrix-memory",
+      "competitor": "graphology",
+      "question": "How fast is compiling a bounded agent context out of bitemporal, evidence-carrying facts?",
+      "corpus": {
+        "nodes": 10000,
+        "facts": 9999
+      },
+      "rows": [
+        {
+          "contract": "depth-2 neighborhood node ids on a directed chain",
+          "parity": "identical sorted node ids",
+          "weavatrixMs": 0.066,
+          "competitorMs": 0.007,
+          "ratio": 0.11,
+          "note": "graphology measures the overlapping topology query only; Weavatrix also filters temporal validity, enforces a token budget, and materializes the bundle with provenance. A depth-2 walk on a chain reaches five nodes, so the competitor median sits at timer resolution: read this row as \"graphology wins the topology-only query\", not as a calibrated multiple",
+          "ratioMin": 0.1,
+          "ratioMax": 0.13,
+          "samples": [
+            {
+              "weavatrixMs": 0.063,
+              "competitorMs": 0.008
+            },
+            {
+              "weavatrixMs": 0.073,
+              "competitorMs": 0.007
+            },
+            {
+              "weavatrixMs": 0.066,
+              "competitorMs": 0.007
+            }
+          ]
+        }
+      ],
+      "runs": 3
+    },
+    {
+      "name": "weavatrix-search",
+      "competitor": "fdir + node:fs",
+      "question": "How fast is finding every matching line in a repository, cold and then repeatedly?",
+      "competitorNote": "This is not a comparison against ripgrep. ripgrep is not an npm library; the row measures what a Node or Bun consumer would otherwise write.",
+      "corpus": {
+        "files": 2000,
+        "lines": 200,
+        "bytes": 15920400,
+        "matches": 80
+      },
+      "rows": [
+        {
+          "contract": "cold repository search",
+          "parity": "identical sorted {path, lineNumber, line} list",
+          "weavatrixMs": 114.175,
+          "competitorMs": 535.544,
+          "ratio": 4.75,
+          "note": "Weavatrix also applies ignore rules, binary detection, and encoding handling that the baseline skips",
+          "ratioMin": 4.02,
+          "ratioMax": 5,
+          "samples": [
+            {
+              "weavatrixMs": 112.788,
+              "competitorMs": 535.544
+            },
+            {
+              "weavatrixMs": 114.175,
+              "competitorMs": 570.491
+            },
+            {
+              "weavatrixMs": 129.006,
+              "competitorMs": 519.09
+            }
+          ]
+        },
+        {
+          "contract": "repeat query over an unchanged corpus through a persistent index",
+          "parity": "identical sorted {path, lineNumber, line} list",
+          "weavatrixMs": 2.093,
+          "competitorMs": 487.818,
+          "ratio": 233.07,
+          "note": "the case an editor or agent actually hits; the baseline re-reads the whole corpus every time",
+          "ratioMin": 220.53,
+          "ratioMax": 300.95,
+          "samples": [
+            {
+              "weavatrixMs": 1.628,
+              "competitorMs": 489.943
+            },
+            {
+              "weavatrixMs": 2.16,
+              "competitorMs": 476.354
+            },
+            {
+              "weavatrixMs": 2.093,
+              "competitorMs": 487.818
+            }
+          ]
+        }
+      ],
+      "runs": 3
+    },
+    {
+      "name": "weavatrix-search-vector (clustered)",
+      "competitor": "exact brute force in JavaScript",
+      "question": "How fast are nearest neighbours, and how much recall does the approximate path actually keep?",
+      "competitorNote": "Recall is measured, not assumed: the JavaScript baseline computes the exact answer, the exact Weavatrix path must return the identical key list before anything is timed, and every approximate row reports its overlap with that answer.",
+      "corpus": {
+        "count": 20000,
+        "dimensions": 64,
+        "queries": 50,
+        "neighbours": 10,
+        "clusters": 200,
+        "corpus": "clustered"
+      },
+      "rows": [
+        {
+          "contract": "clustered: exact top-K",
+          "parity": "identical key list",
+          "weavatrixMs": 8.37,
+          "competitorMs": 69.729,
+          "ratio": 8.33,
+          "recall": 1,
+          "ratioMin": 8.02,
+          "ratioMax": 8.65,
+          "samples": [
+            {
+              "weavatrixMs": 8.49,
+              "competitorMs": 68.098
+            },
+            {
+              "weavatrixMs": 8.37,
+              "competitorMs": 69.729
+            },
+            {
+              "weavatrixMs": 8.264,
+              "competitorMs": 71.47
+            }
+          ]
+        },
+        {
+          "contract": "clustered: approximate top-K, default policy",
+          "parity": "measured against the exact answer",
+          "weavatrixMs": 1.85,
+          "competitorMs": 67.518,
+          "ratio": 37.19,
+          "recall": 1,
+          "ratioMin": 36.5,
+          "ratioMax": 38.1,
+          "samples": [
+            {
+              "weavatrixMs": 1.716,
+              "competitorMs": 65.384
+            },
+            {
+              "weavatrixMs": 1.95,
+              "competitorMs": 72.513
+            },
+            {
+              "weavatrixMs": 1.85,
+              "competitorMs": 67.518
+            }
+          ]
+        },
+        {
+          "contract": "clustered: approximate top-K, expansion 128 and 8 routing probes",
+          "parity": "measured against the exact answer",
+          "weavatrixMs": 3.319,
+          "competitorMs": 67.518,
+          "ratio": 20.04,
+          "recall": 1,
+          "ratioMin": 13.6,
+          "ratioMax": 20.34,
+          "samples": [
+            {
+              "weavatrixMs": 3.262,
+              "competitorMs": 65.384
+            },
+            {
+              "weavatrixMs": 5.332,
+              "competitorMs": 72.513
+            },
+            {
+              "weavatrixMs": 3.319,
+              "competitorMs": 67.518
+            }
+          ]
+        },
+        {
+          "contract": "clustered: approximate top-K through the parallel batch API",
+          "parity": "measured against the exact answer",
+          "weavatrixMs": 1.332,
+          "competitorMs": 67.518,
+          "ratio": 49.99,
+          "recall": 1,
+          "ratioMin": 49.9,
+          "ratioMax": 54.44,
+          "samples": [
+            {
+              "weavatrixMs": 1.308,
+              "competitorMs": 65.384
+            },
+            {
+              "weavatrixMs": 1.332,
+              "competitorMs": 72.513
+            },
+            {
+              "weavatrixMs": 1.353,
+              "competitorMs": 67.518
+            }
+          ]
+        }
+      ],
+      "notes": [
+        "The clustered corpus stands in for real embeddings, which cluster."
+      ],
+      "runs": 3
+    },
+    {
+      "name": "weavatrix-search-vector (uniform)",
+      "competitor": "exact brute force in JavaScript",
+      "question": "How fast are nearest neighbours, and how much recall does the approximate path actually keep?",
+      "competitorNote": "Recall is measured, not assumed: the JavaScript baseline computes the exact answer, the exact Weavatrix path must return the identical key list before anything is timed, and every approximate row reports its overlap with that answer.",
+      "corpus": {
+        "count": 20000,
+        "dimensions": 64,
+        "queries": 50,
+        "neighbours": 10,
+        "clusters": 200,
+        "corpus": "uniform"
+      },
+      "rows": [
+        {
+          "contract": "uniform: exact top-K",
+          "parity": "identical key list",
+          "weavatrixMs": 8.896,
+          "competitorMs": 66.464,
+          "ratio": 7.33,
+          "recall": 1,
+          "ratioMin": 7.12,
+          "ratioMax": 7.7,
+          "samples": [
+            {
+              "weavatrixMs": 8.896,
+              "competitorMs": 63.364
+            },
+            {
+              "weavatrixMs": 9.56,
+              "competitorMs": 70.091
+            },
+            {
+              "weavatrixMs": 8.631,
+              "competitorMs": 66.464
+            }
+          ]
+        },
+        {
+          "contract": "uniform: approximate top-K, default policy",
+          "parity": "measured against the exact answer",
+          "weavatrixMs": 3.373,
+          "competitorMs": 61.806,
+          "ratio": 18.95,
+          "recall": 0.644,
+          "ratioMin": 18.12,
+          "ratioMax": 24.04,
+          "samples": [
+            {
+              "weavatrixMs": 3.373,
+              "competitorMs": 61.112
+            },
+            {
+              "weavatrixMs": 2.571,
+              "competitorMs": 61.806
+            },
+            {
+              "weavatrixMs": 3.912,
+              "competitorMs": 74.148
+            }
+          ]
+        },
+        {
+          "contract": "uniform: approximate top-K, expansion 128 and 8 routing probes",
+          "parity": "measured against the exact answer",
+          "weavatrixMs": 8.204,
+          "competitorMs": 61.806,
+          "ratio": 7.51,
+          "recall": 0.96,
+          "ratioMin": 6.69,
+          "ratioMax": 9.04,
+          "samples": [
+            {
+              "weavatrixMs": 8.14,
+              "competitorMs": 61.112
+            },
+            {
+              "weavatrixMs": 9.239,
+              "competitorMs": 61.806
+            },
+            {
+              "weavatrixMs": 8.204,
+              "competitorMs": 74.148
+            }
+          ]
+        },
+        {
+          "contract": "uniform: approximate top-K through the parallel batch API",
+          "parity": "measured against the exact answer",
+          "weavatrixMs": 1.613,
+          "competitorMs": 61.806,
+          "ratio": 39.86,
+          "recall": 0.644,
+          "ratioMin": 37.89,
+          "ratioMax": 40.96,
+          "samples": [
+            {
+              "weavatrixMs": 1.613,
+              "competitorMs": 61.112
+            },
+            {
+              "weavatrixMs": 1.509,
+              "competitorMs": 61.806
+            },
+            {
+              "weavatrixMs": 1.86,
+              "competitorMs": 74.148
+            }
+          ]
+        }
+      ],
+      "notes": [
+        "Uniform random vectors in this many dimensions are close to mutually orthogonal, which is the worst case for any graph index; this corpus exists so the default policy's recall is not mistaken for a universal number."
+      ],
+      "runs": 3
+    },
+    {
+      "name": "weavatrix-clone",
+      "competitor": "jscpd",
+      "question": "How many planted duplicate pairs does each detector find, and how long does it take?",
+      "competitorNote": "The two engines do not emit identical reports, so the shared contract is planted ground truth: for how many duplicate file pairs did each tool report a clone covering both files. jscpd matches token sequences literally, so renamed duplicates are a capability gap, not a tuning difference.",
+      "corpus": {
+        "files": 720,
+        "bytes": 467184,
+        "plantedExactPairs": 60,
+        "plantedRenamedPairs": 60,
+        "minTokens": 50
+      },
+      "rows": [
+        {
+          "contract": "planted duplicate pairs found over the whole corpus",
+          "parity": "planted ground truth",
+          "weavatrixMs": 70.229,
+          "competitorMs": 1236.213,
+          "ratio": 17.88,
+          "weavatrix": {
+            "exactRecall": 1,
+            "renamedRecall": 1,
+            "unplantedFilePairs": 0
+          },
+          "jscpd": {
+            "exactRecall": 1,
+            "renamedRecall": 0,
+            "unplantedFilePairs": 0
+          },
+          "ratioMin": 17.6,
+          "ratioMax": 18.08,
+          "samples": [
+            {
+              "weavatrixMs": 66.502,
+              "competitorMs": 1202.495
+            },
+            {
+              "weavatrixMs": 70.229,
+              "competitorMs": 1236.213
+            },
+            {
+              "weavatrixMs": 70.981,
+              "competitorMs": 1269.386
+            }
+          ]
+        }
+      ],
+      "runs": 3
+    }
+  ],
+  "failures": []
+}

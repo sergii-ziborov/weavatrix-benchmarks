@@ -1,0 +1,31 @@
+{
+  "name": "weavatrix-benchmarks",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Reproducible Node.js and Bun benchmarks for every Weavatrix npm package",
+  "license": "MIT",
+  "author": "Sergii Ziborov <sergii.ziborov@gmail.com>",
+  "type": "module",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "bench": "node run.mjs",
+    "bench:quick": "node run.mjs --scale=quick",
+    "bench:bun": "bun run.mjs",
+    "report": "node report.mjs"
+  },
+  "dependencies": {
+    "weavatrix-clone": "file:../weavatrix-clone/node",
+    "weavatrix-graph": "file:../weavatrix-graph/node",
+    "weavatrix-memory": "file:../weavatrix-memory/node",
+    "weavatrix-parse": "file:../weavatrix-parse/node",
+    "weavatrix-scan": "file:../weavatrix-scan/node",
+    "weavatrix-search": "file:../weavatrix-search/node",
+    "weavatrix-search-vector": "file:../weavatrix-search-vector/node"
+  },
+  "devDependencies": {
+    "fdir": "^6.5.0",
+    "graphology": "^0.26.0",
+    "jscpd": "^4.0.5",
+    "typescript": "5.9.3"
+  }
+}
