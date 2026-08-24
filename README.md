@@ -62,7 +62,19 @@ actually loaded, so a registry run and a working-copy run are never confused.
 | `--suite=a,b` | every suite | Runs a subset. Names: `scan`, `parse`, `graph`, `memory`, `search`, `search-vector`, `clone`. |
 | `--scale=quick` | `full` | Smaller corpora, same contracts and same parity assertions. |
 | `--rounds=N` | `7` (`3` when quick) | Measured rounds after two warm-ups. |
+| `--repeat=N` | `3` | Independent runs of each suite, each in a fresh process. The record keeps the median plus the min and max ratio and every sample. |
 | `--stamp=YYYY-MM-DD` | today | The date written into the record. |
+
+## What comes out
+
+| File | Contents |
+| --- | --- |
+| `results/node.json`, `results/bun.json` | The raw records: environment, corpus shapes, every row, every individual sample. |
+| `RESULTS.md` | Rendered from those records by `report.mjs`. |
+| `../<engine>/node/benchmark/RESULTS.md` | Written by `export.mjs` into each engine repository. |
+
+No number in any of them is typed by hand, so a package README cannot drift
+away from what was measured.
 
 ## Layout
 
@@ -71,13 +83,18 @@ harness/measure.mjs      the one timing implementation; warm-ups, alternation, m
 harness/environment.mjs  CPU, OS, runtime, and resolved package versions
 harness/corpus.mjs       deterministic corpus generation, no Math.random
 suites/*.mjs             one file per package: corpus, contract, competitor
-run.mjs                  runs suites, writes results/<runtime>.json
+run-suite.mjs            runs exactly one suite in its own process, prints JSON
+run.mjs                  spawns run-suite.mjs per suite and variant, folds repeats, writes results/
 report.mjs               renders results/*.json into RESULTS.md
+export.mjs               writes each engine's node/benchmark/RESULTS.md from the same records
 ```
 
 Adding a package means adding one file to `suites/` that exports `meta` and
-`run({ rounds, scale })` and returns rows built with `row()`. It cannot invent
-its own timing rules, because it does not own the timer.
+`run({ rounds, scale, variant })` and returns rows built with `row()`, plus one
+line in the `SUITES` table in `run.mjs`. A suite cannot invent its own timing
+rules, because it does not own the timer — see
+[METHODOLOGY.md](METHODOLOGY.md), which also records why each isolation rule
+exists and which measurement forced it.
 
 ## License
 

@@ -32,14 +32,46 @@ Two suites cannot use exact output parity, and both say so in their own row:
 - The reported value is the **median**, never the mean and never the minimum.
 - Everything comes from `performance.now()` inside the same process.
 
-## 3. Corpora
+## 3. Isolation, and why each rule exists
+
+Every rule below was added because measurement showed the previous setup was
+producing a number Weavatrix had not earned. None of them is a design
+preference.
+
+**One process per suite.** `run.mjs` spawns `run-suite.mjs` once per suite.
+Running all seven in a single process made `jscpd` roughly twice as slow,
+because by the time it ran that heap already held a 50,000-node graph and a
+20,000-vector index. That inflated the clone ratio by about 2x.
+
+**One process per variant.** A suite with several corpora gets one process per
+corpus. Running the clustered and uniform vector corpora in the same process
+made the second one's *JavaScript baseline* about twice as slow as the first —
+purely from heap state — which silently changed the ratio of whichever corpus
+happened to run second.
+
+**Competitor output lives outside the corpus.** `jscpd` writes a report
+directory. Leaving it under the scanned root made `jscpd` re-crawl its own
+growing output on every later round, so its measured time climbed with the
+round count.
+
+**Three independent runs, and the spread is published.** A single run on a
+loaded laptop moved some ratios by a factor of two. `--repeat` (default `3`)
+runs each suite that many times in fresh processes; the recorded row keeps the
+median of the run medians plus `ratioMin`, `ratioMax`, and every individual
+sample. `RESULTS.md` prints the range next to the median, so a claim can be
+checked against the spread it was measured over.
+
+If a suite ever needs a rule of its own, that rule belongs here — a suite
+cannot invent one, because it does not own the timer.
+
+## 4. Corpora
 
 Generated corpora use a 32-bit linear congruential generator seeded with a
 constant. `Math.random` is never called, so the same corpus is produced on
 every machine, every runtime, and every run. Corpus shape is recorded next to
 the numbers.
 
-## 4. What is deliberately not claimed
+## 5. What is deliberately not claimed
 
 - **These are not cross-machine numbers.** CPU, memory bandwidth, filesystem,
   antivirus, and JavaScript engine version all move them. The environment
@@ -60,7 +92,7 @@ the numbers.
   `fdir`, and `weavatrix-memory` loses its row to graphology. Both are
   published here rather than dropped.
 
-## 5. Competitor selection
+## 6. Competitor selection
 
 | Suite | Competitor | Why it is the fair one |
 | --- | --- | --- |
@@ -72,7 +104,7 @@ the numbers.
 | weavatrix-search-vector | exact brute force | The honest floor: what a project without an index writes, and the only way to measure recall. |
 | weavatrix-clone | `jscpd` | The established JavaScript copy-paste detector. |
 
-## 6. Reproducing a published number
+## 7. Reproducing a published number
 
 ```console
 git clone https://github.com/Weavatrix/weavatrix-benchmarks
@@ -81,7 +113,11 @@ npm ci
 node run.mjs --stamp=$(date +%F)
 bun run.mjs --stamp=$(date +%F)
 node report.mjs
+node export.mjs
 ```
 
-`results/node.json` and `results/bun.json` are the raw records; `RESULTS.md` is
-rendered from them by `report.mjs` and contains no hand-written numbers.
+`results/node.json` and `results/bun.json` are the raw records, including every
+individual sample. `RESULTS.md` is rendered from them by `report.mjs`, and
+`export.mjs` writes each engine repository's `node/benchmark/RESULTS.md` from
+the same records. Neither contains a hand-written number, so a package README
+cannot drift away from what was actually measured.
