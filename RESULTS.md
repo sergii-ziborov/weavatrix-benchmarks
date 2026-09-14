@@ -15,7 +15,7 @@ measured elsewhere.
 | Memory | 47.5 GiB |
 | Scale | full, 7 measured rounds after 2 warm-ups |
 | Independent runs | 3 per suite, each in a fresh process |
-| weavatrix-scan | 0.4.7 |
+| weavatrix-scan | 0.5.2 |
 | weavatrix-parse | 0.3.4 |
 | weavatrix-graph | 0.6.4 |
 | weavatrix-memory | 0.3.3 |
@@ -29,16 +29,18 @@ measured elsewhere.
 
 ### weavatrix-scan vs fdir
 
-How fast is an ignore-aware repository walk that also returns file metadata?
+How fast is an ignore-aware walk for sorted paths, and for paths plus file metadata?
+
+Re-measured 2026-09-14 on this machine with weavatrix-scan 0.5.2 `scanPaths`.
 
 Corpus: `{"files":20000,"bytes":20000}`
 
 | Contract | Weavatrix | Competitor | Result |
 | --- | ---: | ---: | ---: |
-| sorted relative paths | 47.406 ms | 43.943 ms | competitor 1.06x faster (0.99x–1.20x) |
-| sorted relative paths plus byte sizes | 38.645 ms | 3096.983 ms | Weavatrix 80.14x faster (77.50x–82.71x) |
+| sorted relative paths | 21.447 ms | 28.868 ms | Weavatrix 1.27x faster (1.01x–1.35x) |
+| sorted relative paths plus byte sizes | 32.158 ms | 242.987 ms | Weavatrix 7.79x faster (7.18x–7.90x) |
 
-- **sorted relative paths** — the narrow-walker row: fdir returns raw paths while Weavatrix still performs its scanner metadata work, so the two land close together and the ordering flips between runs
+- **sorted relative paths** — scanPaths returns sorted relative paths from native code without encoding a portable report
 - **sorted relative paths plus byte sizes** — the equal consumer-facing contract; fdir needs one statSync per path
 
 ### weavatrix-parse vs typescript 5.9.3
@@ -156,7 +158,7 @@ Corpus: `{"files":720,"bytes":467184,"plantedExactPairs":60,"plantedRenamedPairs
 | Memory | 47.5 GiB |
 | Scale | full, 7 measured rounds after 2 warm-ups |
 | Independent runs | 3 per suite, each in a fresh process |
-| weavatrix-scan | 0.4.7 |
+| weavatrix-scan | 0.5.2 |
 | weavatrix-parse | 0.3.4 |
 | weavatrix-graph | 0.6.4 |
 | weavatrix-memory | 0.3.3 |
@@ -170,16 +172,18 @@ Corpus: `{"files":720,"bytes":467184,"plantedExactPairs":60,"plantedRenamedPairs
 
 ### weavatrix-scan vs fdir
 
-How fast is an ignore-aware repository walk that also returns file metadata?
+How fast is an ignore-aware walk for sorted paths, and for paths plus file metadata?
+
+Re-measured 2026-09-14 on this machine with weavatrix-scan 0.5.2 `scanPaths`.
 
 Corpus: `{"files":20000,"bytes":20000}`
 
 | Contract | Weavatrix | Competitor | Result |
 | --- | ---: | ---: | ---: |
-| sorted relative paths | 42.145 ms | 44.102 ms | competitor 1.06x faster (0.88x–1.08x) |
-| sorted relative paths plus byte sizes | 38.427 ms | 3333.106 ms | Weavatrix 86.74x faster (84.03x–92.35x) |
+| sorted relative paths | 14.016 ms | 15.208 ms | Weavatrix 1.07x faster (1.07x–1.09x) |
+| sorted relative paths plus byte sizes | 27.700 ms | 282.242 ms | Weavatrix 10.48x faster (9.48x–10.93x) |
 
-- **sorted relative paths** — the narrow-walker row: fdir returns raw paths while Weavatrix still performs its scanner metadata work, so the two land close together and the ordering flips between runs
+- **sorted relative paths** — scanPaths returns sorted relative paths from native code without encoding a portable report
 - **sorted relative paths plus byte sizes** — the equal consumer-facing contract; fdir needs one statSync per path
 
 ### weavatrix-parse vs typescript 5.9.3

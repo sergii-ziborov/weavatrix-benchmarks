@@ -9,7 +9,7 @@ the measured snapshot.
 
 | Package | Competitor | Question the suite answers |
 | --- | --- | --- |
-| [`weavatrix-scan`](https://www.npmjs.com/package/weavatrix-scan) | `fdir` | How fast is an ignore-aware repository walk that also returns file metadata? |
+| [`weavatrix-scan`](https://www.npmjs.com/package/weavatrix-scan) | `fdir` | How fast is an ignore-aware walk for sorted paths, and for paths plus file metadata? |
 | [`weavatrix-parse`](https://www.npmjs.com/package/weavatrix-parse) | `typescript` 5.9.3 | How fast is extracting imports, declarations, and calls with exact positions? |
 | [`weavatrix-graph`](https://www.npmjs.com/package/weavatrix-graph) | `graphology` | How fast is a directed traversal over a graph that carries provenance on every edge? |
 | [`weavatrix-memory`](https://www.npmjs.com/package/weavatrix-memory) | `graphology` | How fast is compiling a bounded agent context out of bitemporal facts? |

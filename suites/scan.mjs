@@ -6,12 +6,12 @@ import { measurePair, requireEqual, row } from '../harness/measure.mjs'
 import { directoryBytes, removeRoot, temporaryRoot } from '../harness/corpus.mjs'
 
 const require = createRequire(import.meta.url)
-const { scanRepositorySync } = require('weavatrix-scan')
+const { scanPathsSync, scanRepositorySync } = require('weavatrix-scan')
 
 export const meta = {
   name: 'weavatrix-scan',
   competitor: 'fdir',
-  question: 'How fast is an ignore-aware repository walk that also returns file metadata?',
+  question: 'How fast is an ignore-aware walk for sorted paths, and for paths plus file metadata?',
 }
 
 export async function run({ rounds, scale }) {
@@ -28,8 +28,7 @@ export async function run({ rounds, scale }) {
       }
     }
 
-    const weavatrixPaths = () => scanRepositorySync(root, { metadataOnly: true, selectedFilesOnly: true })
-      .files.map((file) => file.relative)
+    const weavatrixPaths = () => scanPathsSync(root)
     const fdirPaths = () => new fdir()
       .withRelativePaths()
       .crawl(root)
@@ -56,7 +55,7 @@ export async function run({ rounds, scale }) {
           parity: 'identical path array',
           weavatrixMs: pathsMs,
           competitorMs: fdirPathsMs,
-          note: 'the narrow-walker row: fdir returns raw paths while Weavatrix still performs its scanner metadata work, so the two land close together and the ordering flips between runs',
+          note: 'scanPaths returns sorted relative paths from native code without encoding a portable report',
         }),
         row({
           contract: 'sorted relative paths plus byte sizes',

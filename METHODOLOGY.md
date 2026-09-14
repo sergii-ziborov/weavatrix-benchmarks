@@ -88,9 +88,8 @@ the numbers.
   npm package returns the same bitemporal, evidence-carrying, token-budgeted
   bundle. Graphology measures only the overlapping topology query, so it wins
   that row, and the row says so.
-- **A losing row stays in.** `weavatrix-scan` loses the paths-only row to
-  `fdir`, and `weavatrix-memory` loses its row to graphology. Both are
-  published here rather than dropped.
+- **A losing row stays in.** `weavatrix-memory` loses its topology-only row to
+  graphology. That row is published here rather than dropped.
 
 ## 6. Competitor selection
 
