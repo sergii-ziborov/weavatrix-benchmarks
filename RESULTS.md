@@ -15,7 +15,7 @@ measured elsewhere.
 | Memory | 47.5 GiB |
 | Scale | full, 7 measured rounds after 2 warm-ups |
 | Independent runs | 3 per suite, each in a fresh process |
-| weavatrix-scan | 0.5.2 |
+| weavatrix-scan | 0.5.3 |
 | weavatrix-parse | 0.3.4 |
 | weavatrix-graph | 0.6.4 |
 | weavatrix-memory | 0.3.3 |
@@ -31,14 +31,14 @@ measured elsewhere.
 
 How fast is an ignore-aware walk for sorted paths, and for paths plus file metadata?
 
-Re-measured 2026-09-14 on this machine with weavatrix-scan 0.5.2 `scanPaths`.
+Re-measured 2026-09-14 on this machine with weavatrix-scan 0.5.3 `scanPaths`.
 
 Corpus: `{"files":20000,"bytes":20000}`
 
 | Contract | Weavatrix | Competitor | Result |
 | --- | ---: | ---: | ---: |
-| sorted relative paths | 21.447 ms | 28.868 ms | Weavatrix 1.27x faster (1.01x–1.35x) |
-| sorted relative paths plus byte sizes | 32.158 ms | 242.987 ms | Weavatrix 7.79x faster (7.18x–7.90x) |
+| sorted relative paths | 22.473 ms | 29.382 ms | Weavatrix 1.33x faster (1.31x–1.50x) |
+| sorted relative paths plus byte sizes | 46.590 ms | 380.108 ms | Weavatrix 8.25x faster (7.92x–8.32x) |
 
 - **sorted relative paths** — scanPaths returns sorted relative paths from native code without encoding a portable report
 - **sorted relative paths plus byte sizes** — the equal consumer-facing contract; fdir needs one statSync per path
@@ -158,7 +158,7 @@ Corpus: `{"files":720,"bytes":467184,"plantedExactPairs":60,"plantedRenamedPairs
 | Memory | 47.5 GiB |
 | Scale | full, 7 measured rounds after 2 warm-ups |
 | Independent runs | 3 per suite, each in a fresh process |
-| weavatrix-scan | 0.5.2 |
+| weavatrix-scan | 0.5.3 |
 | weavatrix-parse | 0.3.4 |
 | weavatrix-graph | 0.6.4 |
 | weavatrix-memory | 0.3.3 |
@@ -174,14 +174,14 @@ Corpus: `{"files":720,"bytes":467184,"plantedExactPairs":60,"plantedRenamedPairs
 
 How fast is an ignore-aware walk for sorted paths, and for paths plus file metadata?
 
-Re-measured 2026-09-14 on this machine with weavatrix-scan 0.5.2 `scanPaths`.
+Re-measured 2026-09-14 on this machine with weavatrix-scan 0.5.3 `scanPaths`.
 
 Corpus: `{"files":20000,"bytes":20000}`
 
 | Contract | Weavatrix | Competitor | Result |
 | --- | ---: | ---: | ---: |
-| sorted relative paths | 14.016 ms | 15.208 ms | Weavatrix 1.07x faster (1.07x–1.09x) |
-| sorted relative paths plus byte sizes | 27.700 ms | 282.242 ms | Weavatrix 10.48x faster (9.48x–10.93x) |
+| sorted relative paths | 19.928 ms | 30.582 ms | Weavatrix 1.53x faster (1.52x–1.74x) |
+| sorted relative paths plus byte sizes | 48.320 ms | 664.136 ms | Weavatrix 12.20x faster (11.80x–13.74x) |
 
 - **sorted relative paths** — scanPaths returns sorted relative paths from native code without encoding a portable report
 - **sorted relative paths plus byte sizes** — the equal consumer-facing contract; fdir needs one statSync per path
