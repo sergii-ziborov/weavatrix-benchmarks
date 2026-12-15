@@ -1,5 +1,7 @@
 # Weavatrix Benchmarks
 
+<img src="https://weavatrix.com/assets/weavatrix-mark.png" alt="Weavatrix" width="64" height="64">
+
 Reproducible Node.js and Bun benchmarks for every Weavatrix npm package,
 against the JavaScript library a project would otherwise use.
 
